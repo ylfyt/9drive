@@ -15,6 +15,7 @@ import { apiKeyRouter } from './modules/api-keys/api-key.routes.js'
 import { publicApiRouter } from './modules/public-api/public-api.routes.js'
 import { auditLogRouter } from './modules/audit-logs/audit-log.routes.js'
 import { systemRouter } from './modules/system/system.routes.js'
+import path from 'node:path';
 
 export const app = express()
 app.set('trust proxy', true)
@@ -36,4 +37,18 @@ app.use('/folders', folderRouter)
 app.use('/invites', inviteRouter)
 app.use('/audit-logs', auditLogRouter)
 app.use('/system', systemRouter)
+
+if (env.FRONTEND_DIR) {
+  const frontendDist = path.resolve(env.FRONTEND_DIR)
+  app.use(express.static(frontendDist))
+
+  app.use((req, res, next) => {
+    const apiPrefixes = ['/api', '/public', '/auth', '/api-keys', '/provider-configs',
+      '/connected-accounts', '/storage', '/uploads', '/files', '/folders',
+      '/invites', '/audit-logs', '/system', '/health']
+    if (apiPrefixes.some(p => req.path.startsWith(p))) return next()
+    res.sendFile(path.join(frontendDist, 'index.html'))
+  })
+}
+
 app.use(errorMiddleware)

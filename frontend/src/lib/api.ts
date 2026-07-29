@@ -1,10 +1,8 @@
 import { clearAuthSession, getAccessToken, getRefreshToken, setAccessToken } from '@/lib/auth'
 
-const isProd = import.meta.env.PROD
+// const isProd = import.meta.env.PROD
 const rawApiUrl = import.meta.env.VITE_API_URL
-export const API_URL = (rawApiUrl && rawApiUrl !== 'http://localhost:4000')
-  ? rawApiUrl
-  : (isProd ? '/api' : 'http://localhost:4000')
+export const API_URL = rawApiUrl
 
 
 type ApiOptions = RequestInit & { skipAuth?: boolean; retry?: boolean }
